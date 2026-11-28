@@ -16,7 +16,6 @@
 
 - **All the settings are on one page now.** Press **⚙** under the card (or "Settings…" in the tray menu): the calculator, the language, 📌 always on top, the overlay (with the new Dan window), Interlude (folder, following the game live, its library), your profile source and "Record my plays", folders, updates ("Check now"), osu!/tosu, clearing caches and About. "← Back" (or Esc) returns to the card. With an Interlude folder linked, the small **IL** under the card opens its library there.
 - **The compact mode (▭) is gone** — use the in-game overlay instead (the Dan window shows the map's dan right in the game). If you had it on, the app simply opens in the normal window.
-- The author: Lunacy mania contributors · Discord: username (in About at the bottom of the Settings page; click the name to copy it).
 - **The Profile tab shows your dans as a chart**, so "13.00 ±0.43" is easy to read: your Speed / Jack / Stamina / Tech on a dan scale (Beta, Gamma, Delta …), the band around each dot is the ± (fainter = less sure), the gold line is your overall dan. "Radar" shows the same as a spider chart. Hover or tap a skill to see it in words. The patterns are bars on the same scale, and the history chart's scale is in dans too. Works on both pages, My profile and mania-tracker.
 
 ## What's new in 0.9.5

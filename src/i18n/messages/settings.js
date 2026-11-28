@@ -73,10 +73,6 @@ export default {
     "settings.about.releases": { ru: "Все версии", en: "Releases" },
     "settings.about.license": { ru: "Лицензия MIT", en: "MIT license" },
     "settings.about.notices": { ru: "Сторонние программы и лицензии", en: "Third-party notices" },
-    "settings.about.author": { ru: "Автор: Lunacy mania contributors · Discord: {discord}", en: "Made by Lunacy mania contributors · Discord: {discord}" },
-    "settings.about.authorPrefix": { ru: "Автор: Lunacy mania contributors · Discord:", en: "Made by Lunacy mania contributors · Discord:" },
-    "settings.about.copyTitle": { ru: "Скопировать ник в Discord", en: "Copy the Discord name" },
-    "settings.about.copied": { ru: "скопировано", en: "copied" },
 
     // main's answers
     "settings.err.request": { ru: "Непонятный запрос", en: "Unknown request" },

@@ -146,4 +146,3 @@ docs/       заметки по устройству и планы
 
 [MIT](LICENSE) © 2026 Lunacy mania contributors. Сторонние программы в сборке остаются под своими лицензиями.
 
-Автор: Lunacy mania contributors · Discord: username

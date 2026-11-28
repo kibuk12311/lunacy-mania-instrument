@@ -149,4 +149,3 @@ Full list and licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 [MIT](LICENSE) © 2026 Lunacy mania contributors. Bundled third-party programs keep their own licenses.
 
-Author: Lunacy mania contributors · Discord: username

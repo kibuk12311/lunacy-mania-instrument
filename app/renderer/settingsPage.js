@@ -2,7 +2,7 @@
 // closed by «← Назад» (or Esc). Everything that used to sit under the card and the app's other general settings:
 // the calculator (renderer.js keeps its select), the language and 📌, the overlay's block (overlayPanel.js) and
 // Interlude's (interludePanel.js), the profile source and «Записывать мои игры», the folders, the update check, osu! and
-// tosu, the caches, and an About block with the author.
+// tosu, the caches, and an About block.
 // Every setting goes through the channel its own place already uses, so the tray, the Profile and Picks tabs and this
 // page always show the same: the picks tab's localStorage source (with its "profile-source" event), the local
 // profile's record setting, main's always-on-top and update toggles (they come back as "settings").
@@ -11,8 +11,6 @@ import { manualChanged } from "./profile.js";
 
 const SETTINGS_KEY = "rec-settings"; // the picks tab's settings: { source, query, manualProfile, … }
 const SOURCES = ["tracker", "manual", "local"];
-export const DISCORD = "username";
-const TOAST_MS = 1400;
 const CACHES = [
     { id: "results", text: "settings.cache.results" },
     { id: "session", text: "settings.cache.session" },
@@ -66,13 +64,11 @@ function writeSource(storage, source) {
 export function initSettingsPage({
     page, openButton, tabButton = null, $ = (id) => document.getElementById(id), api = window.danApi,
     storage = () => globalThis.localStorage, onProfileChange = manualChanged, interlude = null, etterna = null,
-    setTimer = setTimeout, clearTimer = clearTimeout,
 } = {}) {
     if (!page) return null;
     let settings = { alwaysOnTop: false, autoUpdate: true, version: "" };
     let info = null;
     let client = null;
-    let toastTimer = null;
 
     // ---- open / close ----
     const isOpen = () => !page.hidden;
@@ -253,30 +249,14 @@ export function initSettingsPage({
         caches?.append(row);
     }
 
-    // ---- about and the author ----
+    // ---- about ----
     const about = $("st-about");
     const aboutName = el("div", "st-label");
     const links = el("div", "st-actions");
     for (const [target, key] of [["github", "settings.about.github"], ["releases", "settings.about.releases"], ["license", "settings.about.license"], ["notices", "settings.about.notices"]]) {
         links.append(button(t(key), "small", () => api.settingsOpen?.(target)));
     }
-    const toast = $("st-toast");
-    function copyDiscord() {
-        void Promise.resolve(api.sessionCopy?.(DISCORD)).catch(() => {});
-        if (!toast) return;
-        toast.textContent = t("settings.about.copied");
-        toast.hidden = false;
-        clearTimer(toastTimer);
-        toastTimer = setTimer(() => { toast.hidden = true; }, TOAST_MS);
-    }
-    const authorLine = (cls) => {
-        const line = el("div", cls);
-        const nick = button(DISCORD, "st-discord", copyDiscord);
-        nick.title = t("settings.about.copyTitle");
-        line.append(el("span", "", `${t("settings.about.authorPrefix")} `), nick);
-        return line;
-    };
-    about?.append(el("h3", "", t("settings.about.title")), aboutName, links, authorLine("st-label"));
+    about?.append(el("h3", "", t("settings.about.title")), aboutName, links);
 
     // ---- main's settings and info ----
     function render() {
@@ -320,5 +300,5 @@ export function initSettingsPage({
     });
     renderSources();
     render();
-    return { open, close, isOpen, refresh, pickSource, copyDiscord };
+    return { open, close, isOpen, refresh, pickSource };
 }

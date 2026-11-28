@@ -1,7 +1,7 @@
 // The Settings page (app/renderer/settingsPage.js) and its main side (app/settingsIpc.js): it opens from ⚙ and from
 // the tray and closes by «← Назад», Esc or another tab; every setting goes through the channel its own place uses
 // (the picks tab's source with its event, the local profile's record setting, main's toggles), so the Profile and
-// Picks tabs and the tray stay in sync; the caches ask first; the author's Discord name is copied with a toast.
+// Picks tabs and the tray stay in sync; the caches ask first; About names no contacts.
 // Plus the caches' own clear(), the session library's, and the compact mode's way out of main.js.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fakeDom, fire, textOf } from "./helpers/fakeDom.js";
 import { setLang } from "../src/i18n/i18n.js";
-import { initSettingsPage, DISCORD, updateText, clientText } from "../app/renderer/settingsPage.js";
+import { initSettingsPage, updateText, clientText } from "../app/renderer/settingsPage.js";
 import { createSettingsHandlers, LINKS } from "../app/settingsIpc.js";
 import { createCache } from "../src/core/cache.js";
 import { createStyleCatalog } from "../app/modelStyles.js";
@@ -181,7 +181,7 @@ test("what main says: version, the folder, tosu's port, the client; 📌 and the
     for (const id of ["st-updates", "st-about", "st-folders", "st-osu"]) {
         const text = textOf(m.$(id));
         if (id === "st-updates") assert.ok(text.includes("Версия 0.9.6"), text);
-        if (id === "st-about") assert.ok(text.includes("Lunacy mania 0.9.6") && text.includes(`Автор: Lunacy mania contributors · Discord:`) && text.includes(DISCORD), text);
+        if (id === "st-about") assert.ok(text.includes("Lunacy mania 0.9.6"), text);
         if (id === "st-folders") assert.ok(text.includes("C:\\Docs\\Lunacy mania") && text.includes("D:\\osu!\\Songs"), text);
         if (id === "st-osu") assert.ok(text.includes("Сейчас: osu! lazer") && text.includes("порту 24050"), text);
     }
@@ -259,22 +259,9 @@ test("caches: nothing is cleared without «Да»; the session library while a s
     assert.ok(textOf(row("session")).includes("идёт сканирование"));
 });
 
-test("the author: «Автор: Lunacy mania contributors · Discord: username» once, in About; a click copies the name with a toast (en too)", async () => {
+test("About names no personal contacts; the update and client texts", async () => {
     const m = mount({ lang: "en" });
-    const bottom = m.$("st-about");
-    assert.equal(textOf(bottom).split("Made by Lunacy mania contributors").length - 1, 1, "the author once");
-    assert.ok(!readFileSync(path.join(root, "app/renderer/index.html"), "utf8").includes("st-author"), "no second line under About");
-    assert.ok(textOf(bottom).includes("Made by Lunacy mania contributors · Discord:") && textOf(bottom).includes("username"));
-    const nick = buttonNamed(bottom, DISCORD);
-    assert.equal(nick.title, "Copy the Discord name");
-    await fire(nick, "click");
-    await flush();
-    assert.deepEqual(m.api.calls.at(-1), ["copy", "username"]);
-    const toast = m.$("st-toast");
-    assert.equal(toast.hidden, false);
-    assert.equal(toast.textContent, "copied");
-    m.timers.at(-1).fn();
-    assert.equal(toast.hidden, true);
+    assert.ok(!/discord/i.test(textOf(m.$("st-about"))));
     setLang("ru");
     assert.equal(updateText("available"), "Есть новая версия — открыта страница загрузки.");
     assert.equal(updateText("nonsense"), "Не удалось проверить обновления.");

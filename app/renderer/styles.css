@@ -113,14 +113,6 @@ footer button.settings-open:hover { opacity: 1; color: var(--gold); }
     border: 0; box-shadow: none; background: transparent;
 }
 .st-panel.interlude-panel .il-results { max-height: 260px; }
-button.st-discord {
-    background: transparent; border: 0; padding: 0; color: var(--blue); font: inherit; cursor: copy; text-decoration: underline dotted;
-}
-.st-toast {
-    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 21; padding: 4px 12px; border-radius: 12px;
-    background: var(--panel); border: 1px solid var(--green); color: var(--green); font-size: 12px; pointer-events: none;
-}
-.st-toast[hidden] { display: none; }
 /* which osu! tosu reads: a small word left of the buttons */
 .osu-client { align-self: center; font-size: 10px; color: var(--muted); padding: 0 3px; white-space: nowrap; }
 .osu-client.lazer { color: var(--gold); }
