@@ -1,8 +1,9 @@
 // Main-process side of the favourites: the list in userData/favourites.json and its export as an osu!stable
-// collection.db into Documents/<app>/коллекции, never into the osu! folder. Dependencies are injected; nothing throws.
+// collection.db into Documents/<app>/коллекции, or directly into stable on explicit request. Dependencies are injected; nothing throws.
 // osu! lazer keeps its collections in its own database (realm), which no outside file can be merged into: with lazer
 // connected the export still writes collection.db (for osu! stable) and next to it a plain list of the maps with
 // their links, and the answer says so (client: "lazer", list), so the window can tell what to do instead.
+import { prepareStable } from "./stableCollection.js";
 import { createHash } from "node:crypto";
 import * as nodeFs from "node:fs/promises";
 import path from "node:path";
@@ -48,7 +49,7 @@ async function pool(items, limit, fn) {
 // store: app/recStore.js; fetchBytes(url) → Buffer of an .osu; docsDir() → the app's documents folder;
 // cardFor(id) → the card main handed out; onAdded(entry) and onExported(file) tell the picks handlers.
 export function createFavHandlers({
-    store, fetchBytes, docsDir, fs = nodeFs, log = () => {}, progress = () => {}, cardFor = () => null,
+    store, fetchBytes, docsDir, prepareDirect = prepareStable, fs = nodeFs, log = () => {}, progress = () => {}, cardFor = () => null,
     onAdded = () => {}, onExported = () => {}, concurrency = EXPORT_CONCURRENCY, client = () => null,
 }) {
     async function list() {
@@ -102,10 +103,11 @@ export function createFavHandlers({
         }
     }
 
-    async function run(name) {
+    async function run(name, direct) {
         try {
             const items = await store.favourites.list();
             if (!items.length) return { ok: false, message: t("recommend.err.favEmpty") };
+            const commit = direct ? await prepareDirect() : null;
             const missing = items.filter((f) => !f.md5);
             const total = items.length;
             let done = total - missing.length;
@@ -123,6 +125,7 @@ export function createFavHandlers({
             const skipped = items.length - known.length;
             if (!hashes.length) return { ok: false, message: t("recommend.err.exportNone") };
 
+            if (commit) return { ...await commit(name, hashes), count: hashes.length, skipped };
             const dir = collectionsDir(docsDir());
             const file = path.join(dir, "collection.db");
             await fs.mkdir(dir, { recursive: true });
@@ -146,8 +149,12 @@ export function createFavHandlers({
 
     // one export at a time: a second ask while one runs gets the same answer
     let exporting = null;
+    let directBusy = false;
     function exportDb(req) {
-        exporting ??= run(collectionName(req?.name)).finally(() => { exporting = null; });
+        const direct = req?.direct === true;
+        if (exporting && (direct || directBusy)) return Promise.resolve({ ok: false, message: t("session.direct.busy") });
+        directBusy = direct;
+        exporting ??= run(collectionName(req?.name), direct).finally(() => { exporting = null; directBusy = false; });
         return exporting;
     }
 

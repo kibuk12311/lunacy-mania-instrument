@@ -19,6 +19,7 @@ import { encodeCollectionDb, decodeCollectionDb, COLLECTION_DB_VERSION } from ".
 import { numericToLabel } from "../src/core/labels.js";
 import { createSessionLibrary } from "./sessionLibrary.js";
 import { createJsonStore } from "./jsonStore.js";
+import { prepareStable } from "./stableCollection.js";
 import { collectionsDir } from "./recFavIpc.js";
 import { fetchSongsFolder } from "./tosuClient.js";
 import { createRateMap } from "./rateCreate.js";
@@ -78,7 +79,7 @@ export function recentIds(maps, { beatmaps = new Map(), hashes = new Map() }, no
 // makeMarathon({ entries, title, plan }) → { file, totalMs }; saved: a JSON store of the saved sessions.
 export function createSessionHandlers({
     library, profile, played = async () => ({ known: false }), localSkill = async () => null, analyze, findRate = rateForDan, makeRateCopy = null,
-    copyOut = null, copyLazer = null, makeMarathon = null, saved, docsDir, fs = nodeFs, log = () => {}, progress = () => {},
+    copyOut = null, copyLazer = null, makeMarathon = null, saved, docsDir, prepareDirect = prepareStable, fs = nodeFs, log = () => {}, progress = () => {},
     now = Date.now, seed = () => Math.floor(Math.random() * 2 ** 31),
 }) {
     let current = null; // { request, skill, manualDan, session, shown: Map index → [mapIds], name }
@@ -268,6 +269,7 @@ export function createSessionHandlers({
         if (busy) return { ok: false, message: t("session.err.busy") };
         busy = true;
         try {
+            const commit = req?.direct === true ? await prepareDirect() : null;
             const name = cleanSessionName(req?.name, current.name);
             const hashes = [];
             const skipped = [];
@@ -298,6 +300,7 @@ export function createSessionHandlers({
                 }
             }
             if (!hashes.length) return { ok: false, skipped, message: t("session.err.noStable") };
+            if (commit) return { ...await commit(name, hashes), made, skipped, count: new Set(hashes).size };
             const dir = collectionsDir(docsDir());
             const file = path.join(dir, "collection.db");
             await fs.mkdir(dir, { recursive: true });
@@ -458,6 +461,7 @@ export function registerSessionIpc({
     };
     const h = createSessionHandlers({
         library, profile, played,
+        prepareDirect: async () => prepareStable({ folder: await localProfile?.osuFolder?.() }),
         localSkill: () => localProfile?.skill() ?? null,
         analyze: (osuText, rate) => analysis.analyzeQueued(osuText, rate),
         makeRateCopy: async ({ beatmapPath, rate }) => createRateMap({ ffmpeg: await ffmpegPath(), beatmapPath, rate, pitch: false }),

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.15
+
+- Add sessions and favourites directly to osu!stable. Close the game first. Lunacy backs up the collection database and adds missing maps to existing collections. File export is still available.
+- В «Сессии» и «Избранном» появилась кнопка «Добавить прямо в osu!». Закрой osu!stable перед добавлением. Lunacy сохраняет резервную копию базы и добавляет только недостающие карты. Экспорт в файл остаётся доступен.
+
 ## 0.10.14
 
 - **Small fixes.** Мелкие исправления.

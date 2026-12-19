@@ -6,6 +6,7 @@
 import { GOALS, patternById, recPatternsFor, patternIdsInMode } from "../../src/recommend/catalog.js";
 import { SESSION_MINUTES, MIN_MINUTES, MAX_MINUTES, MAX_SESSION_PATTERNS, RECENT_DAYS } from "../../src/recommend/session.js";
 import { mmss } from "../../src/recommend/format.js";
+import { directResult } from "./directCollection.js";
 import { t, plural as pluralOf } from "../../src/i18n/i18n.js";
 import { isDetailed, onPatternMode, createPatternModeSwitch } from "./patternMode.js";
 import { el, call, failText, fix2 } from "./recCard.js";
@@ -176,7 +177,7 @@ const status = (text) => { $("ses-status").textContent = text; };
 
 function lock(on) {
     busy = on;
-    for (const id of ["ses-go", "ses-reroll-all", "ses-save", "ses-collection", "ses-marathon", "ses-copy"]) $(id).disabled = on;
+    for (const id of ["ses-go", "ses-reroll-all", "ses-save", "ses-direct", "ses-collection", "ses-marathon", "ses-copy"]) $(id).disabled = on;
     for (const b of document.querySelectorAll("#ses-list .ses-reroll")) b.disabled = on;
 }
 
@@ -366,13 +367,14 @@ async function copyList() {
     status(ok ? t("session.copied") : t("session.copyFailed"));
 }
 
-async function exportCollection() {
+async function exportCollection(direct = false) {
     if (busy || !session) return;
     lock(true);
     status(t("session.exporting"));
-    const r = await call(() => window.danApi.sessionExportCollection(sessionName()));
+    const r = await call(() => window.danApi.sessionExportCollection(sessionName(), direct));
     lock(false);
     status("");
+    if (r?.direct) return sayAnswer(r, directResult(r));
     const box = sayAnswer(r, t("session.collectionDone", { name: r?.name ?? "", n: r?.count ?? 0, maps: mapsWord(r?.count ?? 0), made: r?.made ?? 0 }));
     if (r?.ok) {
         if (r.skipped?.length) box.append(el("div", "muted", t("session.skipped", { n: r.skipped.length, list: r.skipped.slice(0, 3).join("; ") })));
@@ -457,7 +459,8 @@ export function initSession(s) {
     $("ses-reroll-all").addEventListener("click", build);
     $("ses-save").addEventListener("click", saveSession);
     $("ses-copy").addEventListener("click", copyList);
-    $("ses-collection").addEventListener("click", exportCollection);
+    $("ses-collection").addEventListener("click", () => exportCollection());
+    $("ses-direct").addEventListener("click", () => exportCollection(true));
     $("ses-marathon").addEventListener("click", exportMarathon);
     $("ses-name").addEventListener("input", () => { $("ses-name").dataset.auto = "0"; });
     $("ses-lib-scan").addEventListener("click", async () => renderLibrary(await call(() => window.danApi.sessionLibraryScan())));

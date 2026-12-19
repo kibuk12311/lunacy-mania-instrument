@@ -319,3 +319,12 @@ test("a session for the local profile: main's own skill, an error until it has a
     assert.equal(r2.ok, false);
     assert.equal(r2.message, t("profile.local.notEnough"));
 });
+
+test("session: direct import sends only the chosen maps to stable", async () => {
+    const { h } = await setup({ maps: near(), prepareDirect: async () => async (name, hashes) =>
+        ({ ok: true, direct: true, name, hashes }) });
+    const built = await h.build(req({ manualProfile: MANUAL, allowRates: false }));
+    const result = await h.exportCollection({ direct: true, name: "Direct" });
+    assert.equal(result.name, "Direct");
+    assert.deepEqual(result.hashes, built.session.items.map(item => item.sources.stable.md5));
+});

@@ -113,3 +113,5 @@
 .ses-saved-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ses-item .rec-meta { font-size: 12px; gap: 0 6px; }
 .ses-item .rec-meta .muted { font-size: 11px; }
+
+#ses-result, #rec-fav-result { overflow-wrap: anywhere; }

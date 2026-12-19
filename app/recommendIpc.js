@@ -10,6 +10,7 @@ import { normalizeManualProfile, manualSkill } from "../src/recommend/manualProf
 import { t, getLang } from "../src/i18n/i18n.js";
 import { MIN_DAN, MAX_DAN, positiveId, danOf } from "./validate.js";
 import { createRecStore } from "./recStore.js";
+import { prepareStable } from "./stableCollection.js";
 import { createFavHandlers } from "./recFavIpc.js";
 import { createProgressHandlers } from "./recProgressIpc.js";
 
@@ -435,6 +436,7 @@ export function registerRecommendIpc({ ipcMain, shell, send, log, tosu, analysis
         localSkill: () => localProfile?.skill() ?? null,
     });
     const favourites = createFavHandlers({
+        prepareDirect: async () => prepareStable({ folder: await localProfile?.osuFolder?.() }),
         store,
         fetchBytes,
         docsDir: () => paths.docsDir,

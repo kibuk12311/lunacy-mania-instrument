@@ -208,10 +208,11 @@
             <div id="rec-fav-list" class="rec-list"></div>
             <div class="group rec-fav-export">
                 <label class="field wide"><span data-i18n="recommend.html.favName">Имя коллекции</span> <input id="rec-fav-name" type="text" maxlength="64" spellcheck="false"></label>
-                <button id="rec-fav-export" class="primary" data-i18n="recommend.html.favExport">Экспорт в collection.db</button>
+                <button id="rec-fav-direct" class="primary" data-i18n="session.html.directButton" title="Закрой osu!stable. Lunacy сохранит резервную копию базы и добавит только новые карты." data-i18n-title="session.html.directTip">Добавить прямо в osu!</button>
+                <button id="rec-fav-export" class="small" data-i18n="recommend.html.favExport">Экспорт в collection.db</button>
                 <div id="rec-fav-result" class="result" hidden></div>
                 <div id="rec-fav-interlude"></div>
-                <div class="muted" data-i18n="recommend.html.favHint">Для osu!stable: добавь через Collection Manager (merge), не заменяй свой collection.db</div>
+                <div class="muted" data-i18n="recommend.html.favHint">Для прямого добавления закрой osu!stable. Экспорт в файл сохраняет отдельную копию для Collection Manager.</div>
                 <div class="muted" data-i18n="recommend.html.favHintLazer">osu! lazer collection.db не читает: с lazer рядом сохранится список карт со ссылками</div>
             </div>
         </div>
@@ -267,7 +268,8 @@
                     <button id="ses-copy" class="small" data-i18n="session.html.copy">Копировать список</button>
                 </div>
                 <div class="rec-actions">
-                    <button id="ses-collection" class="small accent" title="collection.db в папке «коллекции»; карты на рейте — рейт-копиями рядом с картой" data-i18n="session.html.collection" data-i18n-title="session.html.collectionTitle">Коллекция osu!</button>
+                    <button id="ses-direct" class="small accent" data-i18n="session.html.directButton" title="Закрой osu!stable. Lunacy сохранит резервную копию базы и добавит только новые карты." data-i18n-title="session.html.directTip">Добавить прямо в osu!</button>
+                    <button id="ses-collection" class="small" title="collection.db в папке «коллекции»; карты на рейте — рейт-копиями рядом с картой" data-i18n="session.html.collection" data-i18n-title="session.html.collectionTitle">Экспорт в файл</button>
                     <button id="ses-marathon" class="small" title="Вся сессия одной картой .osz" data-i18n="session.html.marathon" data-i18n-title="session.html.marathonTitle">Марафон .osz</button>
                     <span id="ses-interlude"></span>
                 </div>

@@ -151,8 +151,8 @@ export default {
     "recommend.html.favName": { ru: "Имя коллекции", en: "Collection name" },
     "recommend.html.favExport": { ru: "Экспорт в collection.db", en: "Export to collection.db" },
     "recommend.html.favHint": {
-        ru: "Для osu!stable: добавь через Collection Manager (merge), не заменяй свой collection.db",
-        en: "For osu!stable: merge it in with Collection Manager, don't overwrite your own collection.db",
+        ru: "Для прямого добавления закрой osu!stable. Экспорт в файл сохраняет отдельную копию для Collection Manager.",
+        en: "Close osu!stable to add directly. File export saves a separate copy for Collection Manager.",
     },
     "recommend.html.favHintLazer": {
         ru: "osu! lazer collection.db не читает: с lazer рядом сохранится список карт со ссылками",

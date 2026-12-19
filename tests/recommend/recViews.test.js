@@ -186,7 +186,8 @@ function makeApi() {
         recFavList: async () => ({ ok: true, items: favItems }),
         recFavAdd: async (c) => { calls.favAdd.push(c.beatmapId); favItems = [c, ...favItems]; return { ok: true, items: favItems }; },
         recFavRemove: async (id) => { calls.favRemove.push(id); favItems = favItems.filter((f) => f.beatmapId !== id); return { ok: true, items: favItems }; },
-        recFavExport: async (name) => {
+        recFavExport: async (name, direct) => {
+            if (direct) return { ok: true, direct, name, added: 1, backup: "test.bak" };
             calls.export.push(name);
             exportProgress?.({ done: 1, total: 2 });
             return { ok: true, file: "C:/docs/коллекции/collection.db", count: 1, skipped: 1 };
@@ -276,6 +277,10 @@ test("modes, the plan with a swap, the ☆ marks with the favourites count, the 
     assert.deepEqual(calls.export, ["Мои"]);
     assert.equal(textOf($("rec-fav-result")), "Готово: 1 карта, пропущено 1 | Показать файл");
     assert.equal($("rec-fav-export").textContent, "Экспорт в collection.db");
+    await fire($("rec-fav-direct"));
+    assert.ok(textOf($("rec-fav-result")).includes("Мои"));
+    assert.ok(textOf($("rec-fav-result")).includes("test.bak"));
+    assert.equal($("rec-fav-direct").textContent, "Добавить прямо в osu!");
     await fire(buttonIn($("rec-fav-list").children[0], "✕"));
     assert.deepEqual(calls.favRemove, [9]);
     assert.equal($("rec-fav-list").children.length, 0);

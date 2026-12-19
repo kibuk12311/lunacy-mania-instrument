@@ -113,7 +113,7 @@ contextBridge.exposeInMainWorld("danApi", {
     recFavList: () => ipcRenderer.invoke("rec-fav-list"),
     recFavAdd: (card) => ipcRenderer.invoke("rec-fav-add", { card }),
     recFavRemove: (beatmapId) => ipcRenderer.invoke("rec-fav-remove", { beatmapId }),
-    recFavExport: (name) => ipcRenderer.invoke("rec-fav-export", { name }),
+    recFavExport: (name, direct = false) => ipcRenderer.invoke("rec-fav-export", { name, direct }),
     // { done, total }; → unsubscribe
     onRecFavExportProgress: (cb) => {
         const listener = (_e, progress) => cb(progress);
@@ -139,7 +139,7 @@ contextBridge.exposeInMainWorld("danApi", {
     sessionList: () => ipcRenderer.invoke("session-list"),
     sessionOpen: (id) => ipcRenderer.invoke("session-open", { id }),
     sessionRemove: (id) => ipcRenderer.invoke("session-remove", { id }),
-    sessionExportCollection: (name) => ipcRenderer.invoke("session-export-collection", { name }),
+    sessionExportCollection: (name, direct = false) => ipcRenderer.invoke("session-export-collection", { name, direct }),
     sessionExportMarathon: (name) => ipcRenderer.invoke("session-export-marathon", { name }),
     sessionCopy: (text) => ipcRenderer.invoke("session-copy", { text }),
     // <<< picks

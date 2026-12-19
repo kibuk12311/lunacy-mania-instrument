@@ -1,5 +1,6 @@
 // "Избранное": the maps marked ☆ (main keeps them in favourites.json), as compact cards with ✕ and «Похожие»,
 // and their export as an osu!stable collection.db into the app's documents folder.
+import { directResult } from "./directCollection.js";
 import { t, plural as pluralOf } from "../../src/i18n/i18n.js";
 import { el, button, call, failText, compactCard, favourites, onFavourites, loadFavourites, removeFavourite } from "./recCard.js";
 import { toggleSimilar } from "./recSimilar.js";
@@ -26,6 +27,7 @@ export const exportProgressText = (p) => t("recommend.fav.exportingN", { done: N
 const $ = (id) => document.getElementById(id);
 let shared = null; // { view(), saveView(patch), similarOptions() }
 let exporting = false;
+let activeButton = null;
 
 const status = (text) => { $("rec-fav-status").textContent = text; };
 const visible = () => !$("rec-fav-pane").hidden;
@@ -44,25 +46,29 @@ function render(items) {
     })));
     if (!list.length) status(t("recommend.fav.empty"));
     else if ($("rec-fav-status").textContent === t("recommend.fav.empty")) status("");
-    $("rec-fav-export").disabled = exporting || !list.length;
+    $("rec-fav-direct").disabled = $("rec-fav-export").disabled = exporting || !list.length;
 }
 
-async function exportNow() {
+async function exportNow(direct = false) {
     if (exporting) return;
     exporting = true;
-    const go = $("rec-fav-export");
-    go.disabled = true;
+    const go = $(direct ? "rec-fav-direct" : "rec-fav-export");
+    activeButton = go;
+    $("rec-fav-direct").disabled = $("rec-fav-export").disabled = true;
     go.textContent = t("recommend.fav.exporting");
     const box = $("rec-fav-result");
     box.hidden = true;
     const name = $("rec-fav-name").value;
     shared.saveView({ favName: name });
-    const r = await call(() => window.danApi.recFavExport(name));
+    const r = await call(() => window.danApi.recFavExport(name, direct));
     exporting = false;
-    go.textContent = t("recommend.html.favExport");
-    go.disabled = !favourites().length;
+    activeButton = null;
+    go.textContent = t(direct ? "session.html.directButton" : "recommend.html.favExport");
+    $("rec-fav-direct").disabled = $("rec-fav-export").disabled = !favourites().length;
     if (!r?.ok) {
         box.replaceChildren(el("div", "bad", failText(r)));
+    } else if (r.direct) {
+        box.replaceChildren(el("div", "ok", directResult(r)));
     } else {
         const links = el("div", "links");
         links.append(button(t("recommend.download.show"), t("recommend.fav.showTitle"), () => window.danApi.recShow(r.file)));
@@ -77,13 +83,14 @@ export function initFavourites(s) {
     shared = s;
     $("rec-fav-name").value = s.view().favName;
     $("rec-fav-name").addEventListener("change", () => s.saveView({ favName: $("rec-fav-name").value }));
-    $("rec-fav-export").addEventListener("click", exportNow);
+    $("rec-fav-export").addEventListener("click", () => exportNow());
+    $("rec-fav-direct").addEventListener("click", () => exportNow(true));
     // Interlude: the favourites as a playlist in its collections.json (the maps it has in its library)
     $("rec-fav-interlude").replaceChildren(exportButton(() => ({
         name: $("rec-fav-name").value.trim() || "Lunacy mania picks",
         items: favourites().map((f) => ({ beatmapId: f.beatmapId, md5: f.md5, label: `${f.artist} - ${f.title} [${f.version}]` })),
     })));
-    window.danApi.onRecFavExportProgress?.((p) => { if (exporting) $("rec-fav-export").textContent = exportProgressText(p); });
+    window.danApi.onRecFavExportProgress?.((p) => { if (activeButton) activeButton.textContent = exportProgressText(p); });
     onFavourites(render);
 }
 
